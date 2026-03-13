@@ -40,11 +40,10 @@ Item* LibraryManager::findById(int id) {
 //  MENU OPTION 1 — Add a new Item (Book or Magazine)
 // ==============================================================
 void LibraryManager::addItem() {
-    std::cout << "\n--- Add Item ---" << std::endl;
-    std::cout << "Select item type:" << std::endl;
+    std::cout << "\n=== ADD ITEM ==========================" << std::endl;
     std::cout << "  1. Book" << std::endl;
     std::cout << "  2. Magazine" << std::endl;
-    std::cout << "Enter type (1 or 2): ";
+    std::cout << "Select type (1 or 2): ";
 
     int typeChoice;
     std::cin >> typeChoice;
@@ -55,23 +54,27 @@ void LibraryManager::addItem() {
     if (typeChoice == 1) {
         // ---- Add a Book ----
         std::string title, author;
-        int year;
+        int year, quantity;
 
-        std::cout << "Enter book title: ";
-        std::getline(std::cin, title);    // getline allows spaces in the title
+        std::cout << "  Title    : ";
+        std::getline(std::cin, title);
 
-        std::cout << "Enter author name: ";
-        std::getline(std::cin, author);   // getline allows spaces in the author
+        std::cout << "  Author   : ";
+        std::getline(std::cin, author);
 
-        std::cout << "Enter publication year: ";
+        std::cout << "  Year     : ";
         std::cin >> year;
 
-        // Create a new Book on the heap and store its pointer in the vector
-        Book* newBook = new Book(nextId, title, author, year);
-        items.push_back(newBook);
-        nextId++;  // Increment so the next item gets a unique ID
+        std::cout << "  Quantity : ";
+        std::cin >> quantity;
+        if (quantity < 1) quantity = 1;  // Minimum 1 copy
 
-        std::cout << "\nBook added successfully!" << std::endl;
+        // Create a new Book on the heap and store its pointer in the vector
+        Book* newBook = new Book(nextId, title, author, year, quantity);
+        items.push_back(newBook);
+        nextId++;
+
+        std::cout << "\n  [Book added successfully]" << std::endl;
         newBook->showInfo();
 
     } else if (typeChoice == 2) {
@@ -79,10 +82,10 @@ void LibraryManager::addItem() {
         std::string title;
         int issueNumber;
 
-        std::cout << "Enter magazine title: ";
+        std::cout << "  Title    : ";
         std::getline(std::cin, title);
 
-        std::cout << "Enter issue number: ";
+        std::cout << "  Issue #  : ";
         std::cin >> issueNumber;
 
         // Create a new Magazine on the heap
@@ -90,11 +93,11 @@ void LibraryManager::addItem() {
         items.push_back(newMag);
         nextId++;
 
-        std::cout << "\nMagazine added successfully!" << std::endl;
+        std::cout << "\n  [Magazine added successfully]" << std::endl;
         newMag->showInfo();
 
     } else {
-        std::cout << "Invalid type. Please choose 1 or 2." << std::endl;
+        std::cout << "  Invalid type. Please choose 1 or 2." << std::endl;
     }
 }
 
@@ -124,31 +127,30 @@ void LibraryManager::viewAllItems() {
 //  MENU OPTION 3 — Edit an existing item
 // ==============================================================
 void LibraryManager::editItem() {
-    std::cout << "\n--- Edit Item ---" << std::endl;
-    viewAllItems();  // Show the list so the user knows which IDs exist
+    std::cout << "\n=== EDIT ITEM =========================" << std::endl;
+    viewAllItems();
 
     if (items.empty()) return;
 
-    std::cout << "\nEnter the ID of the item to edit: ";
+    std::cout << "\n  Enter ID to edit: ";
     int id;
     std::cin >> id;
 
     Item* item = findById(id);
     if (item == nullptr) {
-        std::cout << "No item found with ID " << id << "." << std::endl;
+        std::cout << "  [Error] No item found with ID " << id << "." << std::endl;
         return;
     }
 
-    std::cout << "\nEditing item:" << std::endl;
+    std::cout << "\n  Current record:" << std::endl;
     item->showInfo();
-    std::cout << "(Press ENTER to keep the current value for any field)"
-              << std::endl;
+    std::cout << "  (Press ENTER to keep the current value)" << std::endl;
 
     // Clear the leftover newline before using getline
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     // ---- Edit title (applies to all item types) ----
-    std::cout << "New title [" << item->getTitle() << "]: ";
+    std::cout << "  Title  [" << item->getTitle() << "]: ";
     std::string newTitle;
     std::getline(std::cin, newTitle);
     if (!newTitle.empty()) {
@@ -156,30 +158,40 @@ void LibraryManager::editItem() {
     }
 
     // ---- If this item is a Book, offer to edit Book-specific fields ----
-    // dynamic_cast attempts to convert Item* to Book*.
-    // If the Item is actually a Book, it succeeds; otherwise it returns nullptr.
     Book* book = dynamic_cast<Book*>(item);
     if (book != nullptr) {
-        std::cout << "New author [" << book->getAuthor() << "]: ";
+        std::cout << "  Author [" << book->getAuthor() << "]: ";
         std::string newAuthor;
         std::getline(std::cin, newAuthor);
         if (!newAuthor.empty()) {
             book->setAuthor(newAuthor);
         }
 
-        std::cout << "New year [" << book->getYear() << "] (enter 0 to keep): ";
+        std::cout << "  Year   [" << book->getYear() << "] (0 = keep): ";
         int newYear;
         std::cin >> newYear;
         if (newYear != 0) {
             book->setYear(newYear);
+        }
+
+        std::cout << "  Qty    [" << book->getQuantity() << "] (0 = keep): ";
+        int newQty;
+        std::cin >> newQty;
+        if (newQty != 0) {
+            // Don't allow quantity to go below how many are already borrowed
+            if (newQty < book->getBorrowedCount()) {
+                std::cout << "  [Warning] Quantity cannot be less than borrowed count ("
+                          << book->getBorrowedCount() << "). Kept unchanged." << std::endl;
+            } else {
+                book->setQuantity(newQty);
+            }
         }
     }
 
     // ---- If this item is a Magazine, offer to edit Magazine-specific fields ----
     Magazine* mag = dynamic_cast<Magazine*>(item);
     if (mag != nullptr) {
-        std::cout << "New issue number [" << mag->getIssueNumber()
-                  << "] (enter 0 to keep): ";
+        std::cout << "  Issue  [" << mag->getIssueNumber() << "] (0 = keep): ";
         int newIssue;
         std::cin >> newIssue;
         if (newIssue != 0) {
@@ -187,73 +199,75 @@ void LibraryManager::editItem() {
         }
     }
 
-    std::cout << "\nItem updated successfully!" << std::endl;
-    item->showInfo();  // Show the updated details
+    std::cout << "\n  [Item updated successfully]" << std::endl;
+    item->showInfo();
 }
 
 // ==============================================================
 //  MENU OPTION 4 — Delete an item
 // ==============================================================
 void LibraryManager::deleteItem() {
-    std::cout << "\n--- Delete Item ---" << std::endl;
+    std::cout << "\n=== DELETE ITEM =======================" << std::endl;
     viewAllItems();
 
     if (items.empty()) return;
 
-    std::cout << "\nEnter the ID of the item to delete: ";
+    std::cout << "\n  Enter ID to delete: ";
     int id;
     std::cin >> id;
 
     // Use an iterator to find and remove the item from the vector
     for (auto it = items.begin(); it != items.end(); ++it) {
         if ((*it)->getId() == id) {
-            std::cout << "Deleting: ";
+            std::cout << "\n  Removing:" << std::endl;
             (*it)->showInfo();
 
             delete *it;        // Free the memory (avoids memory leak)
             items.erase(it);   // Remove the pointer from the vector
 
-            std::cout << "Item deleted successfully!" << std::endl;
+            std::cout << "  [Item deleted successfully]" << std::endl;
             return;
         }
     }
 
-    std::cout << "No item found with ID " << id << "." << std::endl;
+    std::cout << "  [Error] No item found with ID " << id << "." << std::endl;
 }
 
 // ==============================================================
 //  MENU OPTION 5 — Borrow a book
 // ==============================================================
 void LibraryManager::borrowBook() {
-    std::cout << "\n--- Borrow Book ---" << std::endl;
+    std::cout << "\n=== BORROW BOOK =======================" << std::endl;
     viewAllItems();
 
     if (items.empty()) return;
 
-    std::cout << "\nEnter the ID of the book to borrow: ";
+    std::cout << "\n  Enter ID to borrow: ";
     int id;
     std::cin >> id;
 
     Item* item = findById(id);
     if (item == nullptr) {
-        std::cout << "No item found with ID " << id << "." << std::endl;
+        std::cout << "  [Error] No item found with ID " << id << "." << std::endl;
         return;
     }
 
     // Use dynamic_cast to check if this Item is actually a Book
     Book* book = dynamic_cast<Book*>(item);
     if (book == nullptr) {
-        std::cout << "Only books can be borrowed (not magazines)." << std::endl;
+        std::cout << "  [Error] Only books can be borrowed, not magazines." << std::endl;
         return;
     }
 
-    if (book->getIsBorrowed()) {
-        std::cout << "This book is already borrowed." << std::endl;
+    if (book->getAvailable() <= 0) {
+        std::cout << "  [Error] No available copies. All "
+                  << book->getQuantity() << " copy/copies are borrowed." << std::endl;
         return;
     }
 
-    book->setIsBorrowed(true);
-    std::cout << "\nBook borrowed successfully!" << std::endl;
+    // Auto-decrement: increase borrowed count by 1
+    book->setBorrowedCount(book->getBorrowedCount() + 1);
+    std::cout << "\n  [Book borrowed successfully]" << std::endl;
     book->showInfo();
 }
 
@@ -261,34 +275,35 @@ void LibraryManager::borrowBook() {
 //  MENU OPTION 6 — Return a book
 // ==============================================================
 void LibraryManager::returnBook() {
-    std::cout << "\n--- Return Book ---" << std::endl;
+    std::cout << "\n=== RETURN BOOK =======================" << std::endl;
     viewAllItems();
 
     if (items.empty()) return;
 
-    std::cout << "\nEnter the ID of the book to return: ";
+    std::cout << "\n  Enter ID to return: ";
     int id;
     std::cin >> id;
 
     Item* item = findById(id);
     if (item == nullptr) {
-        std::cout << "No item found with ID " << id << "." << std::endl;
+        std::cout << "  [Error] No item found with ID " << id << "." << std::endl;
         return;
     }
 
     Book* book = dynamic_cast<Book*>(item);
     if (book == nullptr) {
-        std::cout << "Only books can be returned." << std::endl;
+        std::cout << "  [Error] Only books can be returned." << std::endl;
         return;
     }
 
-    if (!book->getIsBorrowed()) {
-        std::cout << "This book was not borrowed." << std::endl;
+    if (book->getBorrowedCount() <= 0) {
+        std::cout << "  [Error] No copies of this book are currently borrowed." << std::endl;
         return;
     }
 
-    book->setIsBorrowed(false);
-    std::cout << "\nBook returned successfully!" << std::endl;
+    // Auto-increment: decrease borrowed count by 1
+    book->setBorrowedCount(book->getBorrowedCount() - 1);
+    std::cout << "\n  [Book returned successfully]" << std::endl;
     book->showInfo();
 }
 

@@ -20,23 +20,29 @@
 class Book : public Item {
 private:
     // Book-specific private data (ENCAPSULATION)
-    std::string author;  // Who wrote the book
-    int year;            // Year the book was published
-    bool isBorrowed;     // true = currently borrowed, false = available
+    std::string author;   // Who wrote the book
+    int year;             // Year the book was published
+    int quantity;         // Total copies owned by the library
+    int borrowedCount;    // How many copies are currently borrowed
 
 public:
     // Constructor: passes id and title up to Item, then sets Book's own fields
-    Book(int id, const std::string& title, const std::string& author, int year);
+    // quantity defaults to 1 if not specified
+    Book(int id, const std::string& title, const std::string& author,
+         int year, int quantity = 1);
 
     // ---- GETTERS ----
-    std::string getAuthor()     const;
-    int         getYear()       const;
-    bool        getIsBorrowed() const;
+    std::string getAuthor()        const;
+    int         getYear()          const;
+    int         getQuantity()      const;
+    int         getBorrowedCount() const;
+    int         getAvailable()     const; // quantity - borrowedCount
 
     // ---- SETTERS ----
     void setAuthor(const std::string& newAuthor);
     void setYear(int newYear);
-    void setIsBorrowed(bool borrowed);
+    void setQuantity(int qty);
+    void setBorrowedCount(int count);
 
     // OVERRIDE the pure virtual functions from Item (POLYMORPHISM).
     // The keyword 'override' tells the compiler we are intentionally

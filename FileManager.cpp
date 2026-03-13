@@ -40,13 +40,14 @@ void FileManager::saveToFile(LibraryManager& manager) {
             // Cast Item* to Book* so we can access Book-specific fields
             Book* book = dynamic_cast<Book*>(item);
             if (book != nullptr) {
-                // Format: BOOK|id|title|author|year|isBorrowed(0 or 1)
+                // Format: BOOK|id|title|author|year|quantity|borrowedCount
                 outFile << "BOOK"
                         << "|" << book->getId()
                         << "|" << book->getTitle()
                         << "|" << book->getAuthor()
                         << "|" << book->getYear()
-                        << "|" << book->getIsBorrowed()
+                        << "|" << book->getQuantity()
+                        << "|" << book->getBorrowedCount()
                         << "\n";
             }
 
@@ -97,21 +98,23 @@ void FileManager::loadFromFile(LibraryManager& manager) {
 
         try {
             if (type == "BOOK") {
-                // Expected format: BOOK|id|title|author|year|isBorrowed
-                std::string idStr, title, author, yearStr, borrowedStr;
+                // Expected format: BOOK|id|title|author|year|quantity|borrowedCount
+                std::string idStr, title, author, yearStr, qtyStr, borrowedStr;
                 std::getline(ss, idStr,      '|');
                 std::getline(ss, title,      '|');
                 std::getline(ss, author,     '|');
                 std::getline(ss, yearStr,    '|');
+                std::getline(ss, qtyStr,     '|');
                 std::getline(ss, borrowedStr,'|');
 
-                int  id       = std::stoi(idStr);    // Convert string to int
-                int  year     = std::stoi(yearStr);
-                bool borrowed = (borrowedStr == "1"); // "1" means borrowed
+                int id           = std::stoi(idStr);
+                int year         = std::stoi(yearStr);
+                int quantity     = qtyStr.empty()     ? 1 : std::stoi(qtyStr);
+                int borrowedCount= borrowedStr.empty() ? 0 : std::stoi(borrowedStr);
 
                 // Create the Book and add it directly (no user prompt)
-                Book* book = new Book(id, title, author, year);
-                book->setIsBorrowed(borrowed);
+                Book* book = new Book(id, title, author, year, quantity);
+                book->setBorrowedCount(borrowedCount);
                 manager.addItemDirect(book);
 
                 if (id > maxId) maxId = id;  // Track highest ID

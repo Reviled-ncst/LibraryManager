@@ -1,0 +1,30 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "Build Library Manager",
+            "command": "C:\\MINGW\\mingw32\\bin\\g++.exe",
+            "args": [
+                "-std=c++11",
+                "-fdiagnostics-color=always",
+                "-g",
+                "main.cpp",
+                "Book.cpp",
+                "Magazine.cpp",
+                "LibraryManager.cpp",
+                "FileManager.cpp",
+                "-o",
+                "${workspaceFolder}\\library.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

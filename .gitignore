@@ -1,0 +1,13 @@
+# Compiled output
+library.exe
+*.exe
+*.o
+
+# Save data file
+library.txt
+
+# CLion / IntelliJ
+.idea/
+
+# VS Code (optional — remove this line if you want to keep VS Code config)
+# .vscode/

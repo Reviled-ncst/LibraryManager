@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Library Manager",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}\\library.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:\\MINGW\\mingw32\\bin\\gdb.exe",
+            "preLaunchTask": "Build Library Manager"
+        }
+    ]
+}

@@ -37,6 +37,18 @@ On Linux / macOS:
 
 
 --------------------------------------
+RUN LOCALLY WITHOUT KEEPING AN EXE
+--------------------------------------
+
+Use the included PowerShell script. It builds to a temporary EXE,
+runs the app, then deletes the EXE automatically.
+
+Command:
+
+  powershell -ExecutionPolicy Bypass -File .\run-local.ps1
+
+
+--------------------------------------
 DATA FILE
 --------------------------------------
 
